@@ -28,8 +28,10 @@ const CareersPage = lazy(() => import('./pages/CareersPage'));
 const CareerDetailPage = lazy(() => import('./pages/CareerDetailPage'));
 const BlogsPage = lazy(() => import('./pages/BlogsPage'));
 const BlogDetailPage = lazy(() => import('./pages/BlogDetailPage'));
+const OurStoryPage = lazy(() => import('./pages/OurStoryPage'));
+const ClientsPage = lazy(() => import('./pages/ClientsPage'));
+const ServiceRepairRequestPage = lazy(() => import('./pages/ServiceRepairRequestPage'));
 const DesignSystemPreviewPage = lazy(() => import('./pages/DesignSystemPreviewPage'));
-const PlaceholderPage = lazy(() => import('./pages/PlaceholderPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 // Route-based code splitting for Admin Dashboard
@@ -129,13 +131,10 @@ export default function App() {
                   {/* Services */}
                   <Route path="/services" element={<ServicesPage />} />
                   <Route path="/services/:slug" element={<ServiceDetailPage />} />
-                  <Route
-                    path="/service-and-repair-work"
-                    element={<PlaceholderPage title="Service & Repair Work Request" category="Services" />}
-                  />
+                  <Route path="/service-and-repair-work" element={<ServiceRepairRequestPage />} />
 
-                  <Route path="/our-story" element={<PlaceholderPage title="Our Story" category="Company" />} />
-                  <Route path="/clients" element={<PlaceholderPage title="Our Clients" category="Company" />} />
+                  <Route path="/our-story" element={<OurStoryPage />} />
+                  <Route path="/clients" element={<ClientsPage />} />
                   <Route path="/compare" element={<ProductComparePage />} />
                   <Route path="/product-finder" element={<ProductFinderPage />} />
                   <Route path="/resources" element={<ResourceCentrePage />} />

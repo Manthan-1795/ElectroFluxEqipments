@@ -45,6 +45,8 @@ export const trackProductPageView = (slug) => {
 
 export const fetchPublicBrochures = (params = {}) => axiosClient.get('/brochures', { params });
 export const fetchPublicFaqs = () => axiosClient.get('/faqs');
+export const fetchPublicClients = () => axiosClient.get('/clients');
+export const fetchPublicTestimonials = () => axiosClient.get('/testimonials');
 export const fetchPublicGallery = (category) =>
   axiosClient.get('/gallery', { params: category ? { category } : {} });
 
