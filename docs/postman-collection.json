@@ -1,0 +1,112 @@
+{
+  "info": {
+    "name": "Electro Flux Equipments API v1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Complete REST API collection for Electro Flux Equipments Pvt. Ltd. (Public + Admin RBAC)."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "adminToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Admin Login",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@electrofluxpvtltd.com\",\n  \"password\": \"YourSecurePassword\"\n}" }
+          }
+        },
+        {
+          "name": "Get Current Admin Profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products & Categories",
+      "item": [
+        { "name": "Get All Categories", "request": { "method": "GET", "url": "{{baseUrl}}/categories" } },
+        { "name": "Get Products (Search & Filter)", "request": { "method": "GET", "url": "{{baseUrl}}/products?category=lifting-electromagnets&search=circular&page=1&limit=9" } },
+        { "name": "Get Product By Slug", "request": { "method": "GET", "url": "{{baseUrl}}/products/circular-lifting-electro-magnet" } },
+        { "name": "Get Related Products", "request": { "method": "GET", "url": "{{baseUrl}}/products/circular-lifting-electro-magnet/related" } },
+        {
+          "name": "Create Product (Admin)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/products",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"category_id\": 1,\n  \"name\": \"Custom Lifting Magnet\",\n  \"slug\": \"custom-lifting-magnet\",\n  \"route_path\": \"/products/lifting-electromagnets/custom-lifting-magnet\",\n  \"short_description\": \"Custom industrial lifting magnet.\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Industries & Services",
+      "item": [
+        { "name": "Get All Industries", "request": { "method": "GET", "url": "{{baseUrl}}/industries" } },
+        { "name": "Get Industry By Slug", "request": { "method": "GET", "url": "{{baseUrl}}/industries/steel" } },
+        { "name": "Get All Services", "request": { "method": "GET", "url": "{{baseUrl}}/services" } },
+        { "name": "Get Service By Slug", "request": { "method": "GET", "url": "{{baseUrl}}/services/electromagnet-repair" } }
+      ]
+    },
+    {
+      "name": "Enquiries, Brochures & Careers",
+      "item": [
+        {
+          "name": "Submit General / Product Enquiry",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/enquiries",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"enquiryType\": \"product_quote\",\n  \"productName\": \"Circular Lifting Electro Magnet\",\n  \"name\": \"Test Engineer\",\n  \"companyName\": \"Steel Plant Ltd\",\n  \"email\": \"engineer@steelplant.com\",\n  \"phone\": \"+919840000000\",\n  \"message\": \"Need 1250mm circular magnet quote.\"\n}" }
+          }
+        },
+        {
+          "name": "Update Enquiry & Add Note (Admin Transaction)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/enquiries/1",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"quoted\",\n  \"note\": \"Sent quotation for EF CLM 5.\"\n}" }
+          }
+        },
+        { "name": "Get Brochures", "request": { "method": "GET", "url": "{{baseUrl}}/brochures" } },
+        { "name": "Get Careers", "request": { "method": "GET", "url": "{{baseUrl}}/careers" } }
+      ]
+    },
+    {
+      "name": "Clients, Testimonials, Blogs, FAQs, Gallery & Settings",
+      "item": [
+        { "name": "Get Clients", "request": { "method": "GET", "url": "{{baseUrl}}/clients" } },
+        { "name": "Get Testimonials", "request": { "method": "GET", "url": "{{baseUrl}}/testimonials" } },
+        { "name": "Get Blogs", "request": { "method": "GET", "url": "{{baseUrl}}/blogs" } },
+        { "name": "Get FAQs", "request": { "method": "GET", "url": "{{baseUrl}}/faqs" } },
+        { "name": "Get Gallery", "request": { "method": "GET", "url": "{{baseUrl}}/gallery" } },
+        { "name": "Get Website Settings", "request": { "method": "GET", "url": "{{baseUrl}}/settings" } },
+        {
+          "name": "Get Admin Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/stats",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }]
+          }
+        }
+      ]
+    }
+  ]
+}
