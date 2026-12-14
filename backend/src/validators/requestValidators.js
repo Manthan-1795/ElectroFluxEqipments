@@ -28,3 +28,10 @@ export const adminCreateValidator = [
   body('password').isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
   body('role').optional().isIn(['super_admin', 'content_editor', 'sales_engineer']).withMessage('Invalid role'),
 ];
+
+export const nonNegativeOrderValidator = [
+  body('display_order')
+    .optional({ nullable: true })
+    .isInt({ min: 0 })
+    .withMessage('Display order must be a non-negative integer (0 or greater)'),
+];

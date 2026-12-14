@@ -26,7 +26,12 @@ export function ToastProvider({ children }) {
   }, []);
 
   const showToast = useCallback(
-    ({ type = 'info', title, message, duration = 4000 }) => {
+    (arg, legacyType = 'info') => {
+      const opts =
+        typeof arg === 'string'
+          ? { type: legacyType, message: arg, duration: 4000 }
+          : arg || {};
+      const { type = 'info', title, message, duration = 4000 } = opts;
       const id = Date.now() + Math.random();
       setToasts((prev) => [...prev, { id, type, title, message }]);
       if (duration > 0) {

@@ -13,6 +13,9 @@ import AdminLoginPage from '../pages/admin/AdminLoginPage';
 import ProtectedRoute from '../components/admin/ProtectedRoute';
 
 vi.mock('../api/publicApi', () => ({
+  fetchCategories: vi.fn().mockResolvedValue({
+    data: [{ id: 1, name: 'Lifting Electromagnets', slug: 'lifting-electromagnets', productCount: 23 }],
+  }),
   fetchProducts: vi.fn().mockResolvedValue({
     data: [
       { id: 1, name: 'Circular Lifting Electromagnet', slug: 'circular-lifting-electromagnet', category: { name: 'Lifting Electromagnets', slug: 'lifting-electromagnets' } },

@@ -1,4 +1,6 @@
-import { Outlet } from 'react-router-dom';
+import { useLayoutEffect } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import Navbar from '../components/navigation/Navbar';
 import Footer from '../components/navigation/Footer';
 import Modal from '../components/common/Modal';
@@ -6,7 +8,25 @@ import EnquiryForm from '../components/forms/EnquiryForm';
 import { useModal } from '../context/ModalContext';
 
 export default function PublicLayout() {
+  const { pathname } = useLocation();
   const { enquiryModal, closeEnquiryModal } = useModal();
+
+  useLayoutEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    // Category pages (/products/:categorySlug) scroll directly to the products list instead of page top
+    if (!/^\/products\/[^/]+$/.test(pathname)) {
+      window.scrollTo(0, 0);
+      const raf = requestAnimationFrame(() => window.scrollTo(0, 0));
+      const timer = setTimeout(() => window.scrollTo(0, 0), 60);
+      return () => {
+        cancelAnimationFrame(raf);
+        clearTimeout(timer);
+      };
+    }
+    return undefined;
+  }, [pathname]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F4F6F9] text-[#1C2635]">
@@ -18,7 +38,14 @@ export default function PublicLayout() {
       </a>
       <Navbar />
       <main id="main-content" className="flex-1">
-        <Outlet />
+        <motion.div
+          key={pathname}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <Outlet />
+        </motion.div>
       </main>
       <Footer />
 

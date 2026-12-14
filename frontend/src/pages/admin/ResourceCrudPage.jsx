@@ -30,6 +30,7 @@ export default function ResourceCrudPage({
   const [editingItem, setEditingItem] = useState(null);
   const [formData, setFormData] = useState(initialValues);
   const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState('');
   const [uploadingField, setUploadingField] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
 
@@ -51,6 +52,7 @@ export default function ResourceCrudPage({
   }, [loadItems]);
 
   const openCreateModal = () => {
+    setFormError('');
     setEditingItem(null);
     const defaults = {};
     fields.forEach((f) => {
@@ -64,6 +66,7 @@ export default function ResourceCrudPage({
   };
 
   const openEditModal = (item) => {
+    setFormError('');
     setEditingItem(item);
     const populated = {};
     fields.forEach((f) => {
@@ -105,10 +108,10 @@ export default function ResourceCrudPage({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSaving(true);
+    setFormError('');
     try {
       const payload = { ...formData };
-      fields.forEach((f) => {
+      for (const f of fields) {
         if (f.type === 'json' && typeof payload[f.name] === 'string') {
           payload[f.name] = payload[f.name]
             .split('\n')
@@ -116,9 +119,18 @@ export default function ResourceCrudPage({
             .filter(Boolean);
         }
         if (f.type === 'number' && payload[f.name] !== '' && payload[f.name] !== null) {
-          payload[f.name] = Number(payload[f.name]);
+          const num = Number(payload[f.name]);
+          const minVal = f.min ?? 0;
+          if (Number.isNaN(num) || num < minVal) {
+            const errMsg = `${f.label} must be ${minVal} or greater.`;
+            setFormError(errMsg);
+            showToast(errMsg, 'error');
+            return;
+          }
+          payload[f.name] = num;
         }
-      });
+      }
+      setSaving(true);
 
       if (editingItem && updateItem) {
         await updateItem(editingItem.id, payload);
@@ -130,7 +142,9 @@ export default function ResourceCrudPage({
       setModalOpen(false);
       await loadItems();
     } catch (err) {
-      showToast(err?.response?.data?.message || `Failed to save ${singularLabel.toLowerCase()}`, 'error');
+      const msg = err?.response?.data?.message || err?.message || `Failed to save ${singularLabel.toLowerCase()}`;
+      setFormError(msg);
+      showToast(msg, 'error');
     } finally {
       setSaving(false);
     }
@@ -281,6 +295,11 @@ export default function ResourceCrudPage({
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4 p-6">
+              {formError && (
+                <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+                  {formError}
+                </div>
+              )}
               {fields.map((field) => (
                 <div key={field.name}>
                   {field.type === 'checkbox' ? (
@@ -354,6 +373,8 @@ export default function ResourceCrudPage({
                         <input
                           type={field.type || 'text'}
                           required={field.required}
+                          min={field.min ?? (field.type === 'number' ? 0 : undefined)}
+                          step={field.step ?? (field.type === 'number' ? 1 : undefined)}
                           value={formData[field.name] ?? ''}
                           onChange={(e) => handleFieldChange(field.name, e.target.value)}
                           placeholder={field.placeholder || ''}

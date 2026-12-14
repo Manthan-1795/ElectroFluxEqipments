@@ -11,7 +11,7 @@ export default function IndustryCard({
   return (
     <Link
       to={to}
-      className="group bg-white rounded-xl border border-slate-200 p-6 shadow-card hover:shadow-card-hover hover:border-[#174A78]/40 transition-all duration-200 flex flex-col"
+      className="group bg-white rounded-xl border border-slate-200 p-6 shadow-card hover:shadow-card-hover hover:-translate-y-1 hover:border-[#174A78]/40 transition-all duration-300 ease-out flex flex-col"
     >
       <div className="w-11 h-11 rounded-lg bg-[#F4F6F9] text-[#174A78] group-hover:bg-[#101D35] group-hover:text-[#F28C28] flex items-center justify-center transition-colors">
         <Icon className="w-5 h-5" />

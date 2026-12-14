@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -19,11 +19,9 @@ import {
 import Button from '../common/Button';
 import Dropdown from '../common/Dropdown';
 import { useModal } from '../../context/ModalContext';
+import { fetchCategories } from '../../api/publicApi';
 
-const PRODUCT_MENU = [
-  { label: 'All Products (22)', to: '/products', icon: Layers },
-  { label: 'Smart Product Finder', to: '/product-finder' },
-  { label: 'Compare Products', to: '/compare' },
+const DEFAULT_CATEGORY_LINKS = [
   { label: 'Lifting Electromagnets', to: '/products/lifting-electromagnets' },
   { label: 'Excavator Electromagnets', to: '/products/excavator-electromagnets' },
   { label: 'Conveyor Magnets', to: '/products/conveyor-magnets' },
@@ -56,7 +54,36 @@ const RESOURCE_MENU = [
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSection, setMobileSection] = useState(null);
+  const [productMenu, setProductMenu] = useState([
+    { label: 'All Products', to: '/products', icon: Layers },
+    { label: 'Smart Product Finder', to: '/product-finder' },
+    { label: 'Compare Products', to: '/compare' },
+    ...DEFAULT_CATEGORY_LINKS,
+  ]);
   const { openEnquiryModal } = useModal();
+
+  useEffect(() => {
+    let active = true;
+    Promise.resolve(fetchCategories?.())
+      .then((res) => {
+        if (!active || !Array.isArray(res?.data) || res.data.length === 0) return;
+        const total = res.data.reduce((sum, c) => sum + Number(c.productCount || 0), 0);
+        const categoryItems = res.data.map((c) => ({
+          label: c.name,
+          to: `/products/${c.slug}`,
+        }));
+        setProductMenu([
+          { label: total > 0 ? `All Products (${total})` : 'All Products', to: '/products', icon: Layers },
+          { label: 'Smart Product Finder', to: '/product-finder' },
+          { label: 'Compare Products', to: '/compare' },
+          ...categoryItems,
+        ]);
+      })
+      .catch(() => null);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const navLinkClass = ({ isActive }) =>
     `text-sm font-medium transition-colors ${
@@ -111,7 +138,7 @@ export default function Navbar() {
           <NavLink to="/our-story" className={navLinkClass}>
             About Us
           </NavLink>
-          <Dropdown label="Products" items={PRODUCT_MENU} />
+          <Dropdown label="Products" items={productMenu} />
           <Dropdown label="Industries" items={INDUSTRY_MENU} />
           <NavLink to="/services" className={navLinkClass}>
             Services
@@ -173,7 +200,7 @@ export default function Navbar() {
               </Link>
 
               {[
-                { key: 'products', label: 'Products', items: PRODUCT_MENU },
+                { key: 'products', label: 'Products', items: productMenu },
                 { key: 'industries', label: 'Industries', items: INDUSTRY_MENU },
                 { key: 'resources', label: 'Resources', items: RESOURCE_MENU },
               ].map((group) => (

@@ -15,7 +15,7 @@ export default function ProductCard({
   const { openEnquiryModal } = useModal();
 
   return (
-    <article className="group bg-white rounded-xl border border-slate-200 shadow-card hover:shadow-card-hover transition-all duration-200 flex flex-col overflow-hidden">
+    <article className="group bg-white rounded-xl border border-slate-200 shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300 ease-out flex flex-col overflow-hidden">
       <div className="relative h-48 bg-[#F4F6F9] overflow-hidden border-b border-slate-100">
         {imageUrl && !imgError ? (
           <img
@@ -24,7 +24,7 @@ export default function ProductCard({
             onError={() => setImgError(true)}
             loading="lazy"
             decoding="async"
-            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
           />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center text-[#697586]">

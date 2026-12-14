@@ -10,6 +10,7 @@ import {
   enquiryValidator,
   jobApplicationValidator,
   adminCreateValidator,
+  nonNegativeOrderValidator,
 } from '../validators/requestValidators.js';
 
 import healthRoutes from './healthRoutes.js';
@@ -134,8 +135,8 @@ router.put('/auth/change-password', authenticateAdmin, changePasswordValidator, 
 
 // 2. /api/v1/categories
 router.get('/categories', getAllCategories);
-router.post('/categories', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), createCategory);
-router.put('/categories/:id', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), updateCategory);
+router.post('/categories', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), nonNegativeOrderValidator, validateRequest, createCategory);
+router.put('/categories/:id', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), nonNegativeOrderValidator, validateRequest, updateCategory);
 router.delete('/categories/:id', authenticateAdmin, authorizeRoles('super_admin'), deleteCategory);
 
 // 3. /api/v1/products & advanced product tools
@@ -145,8 +146,8 @@ router.post('/products/:slug/view', trackProductView);
 router.get('/products', getProducts);
 router.get('/products/:slug', getProductBySlug);
 router.get('/products/:slug/related', getRelatedProducts);
-router.post('/products', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), createProduct);
-router.put('/products/:id', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), updateProduct);
+router.post('/products', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), nonNegativeOrderValidator, validateRequest, createProduct);
+router.put('/products/:id', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), nonNegativeOrderValidator, validateRequest, updateProduct);
 router.delete('/products/:id', authenticateAdmin, authorizeRoles('super_admin'), deleteProduct);
 router.post('/products/:id/images', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), addProductImage);
 router.post('/products/:id/brochures', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), addProductBrochure);
@@ -155,16 +156,16 @@ router.post('/products/:id/specs', authenticateAdmin, authorizeRoles('super_admi
 // 4. /api/v1/industries
 router.get('/industries', getAllIndustries);
 router.get('/industries/:slug', getIndustryBySlug);
-router.post('/industries', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), createIndustry);
-router.put('/industries/:id', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), updateIndustry);
+router.post('/industries', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), nonNegativeOrderValidator, validateRequest, createIndustry);
+router.put('/industries/:id', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), nonNegativeOrderValidator, validateRequest, updateIndustry);
 router.delete('/industries/:id', authenticateAdmin, authorizeRoles('super_admin'), deleteIndustry);
 router.post('/industries/:id/products', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), assignIndustryProduct);
 
 // 5. /api/v1/services
 router.get('/services', getAllServices);
 router.get('/services/:slug', getServiceBySlug);
-router.post('/services', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), createService);
-router.put('/services/:id', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), updateService);
+router.post('/services', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), nonNegativeOrderValidator, validateRequest, createService);
+router.put('/services/:id', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), nonNegativeOrderValidator, validateRequest, updateService);
 router.delete('/services/:id', authenticateAdmin, authorizeRoles('super_admin'), deleteService);
 
 // 6. /api/v1/enquiries
@@ -185,8 +186,8 @@ router.delete('/enquiries/:id', authenticateAdmin, authorizeRoles('super_admin')
 
 // 7. /api/v1/clients
 router.get('/clients', getClients);
-router.post('/clients', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), createClient);
-router.put('/clients/:id', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), updateClient);
+router.post('/clients', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), nonNegativeOrderValidator, validateRequest, createClient);
+router.put('/clients/:id', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), nonNegativeOrderValidator, validateRequest, updateClient);
 router.delete('/clients/:id', authenticateAdmin, authorizeRoles('super_admin'), deleteClient);
 
 // 8. /api/v1/testimonials
@@ -227,13 +228,13 @@ router.delete('/brochures/:id', authenticateAdmin, authorizeRoles('super_admin')
 
 // 12. /api/v1/faqs
 router.get('/faqs', getFaqs);
-router.post('/faqs', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), createFaq);
-router.put('/faqs/:id', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), updateFaq);
+router.post('/faqs', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), nonNegativeOrderValidator, validateRequest, createFaq);
+router.put('/faqs/:id', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), nonNegativeOrderValidator, validateRequest, updateFaq);
 router.delete('/faqs/:id', authenticateAdmin, authorizeRoles('super_admin'), deleteFaq);
 
 // 13. /api/v1/gallery
 router.get('/gallery', getGallery);
-router.post('/gallery', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), createGalleryImage);
+router.post('/gallery', authenticateAdmin, authorizeRoles('super_admin', 'content_editor'), nonNegativeOrderValidator, validateRequest, createGalleryImage);
 router.delete('/gallery/:id', authenticateAdmin, authorizeRoles('super_admin'), deleteGalleryImage);
 
 // 14. /api/v1/settings

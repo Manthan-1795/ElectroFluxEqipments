@@ -283,7 +283,10 @@ export default function HomePage() {
                 />
                 <Link to="/products">
                   <Button variant="outline" size="sm" rightIcon={ArrowRight}>
-                    View All 22 Products
+                    {(() => {
+                      const total = categories.reduce((sum, c) => sum + Number(c.productCount || 0), 0);
+                      return total > 0 ? `View All ${total} Products` : 'View All Products';
+                    })()}
                   </Button>
                 </Link>
               </div>
@@ -470,7 +473,7 @@ export default function HomePage() {
                 />
                 <Link to="/clients">
                   <Button variant="outline" size="sm" rightIcon={ArrowRight}>
-                    View All 34 Clients
+                    {clients.length > 0 ? `View All ${clients.length} Clients` : 'View All Clients'}
                   </Button>
                 </Link>
               </div>

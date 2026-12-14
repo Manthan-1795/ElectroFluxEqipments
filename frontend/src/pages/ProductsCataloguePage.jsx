@@ -1,5 +1,5 @@
-import { useEffect, useState, useCallback } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useEffect, useState, useCallback, useRef } from 'react';
+import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { Search, X, ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react';
 import { fetchCategories, fetchProducts } from '../api/publicApi';
 import Breadcrumbs from '../components/common/Breadcrumbs';
@@ -13,6 +13,7 @@ import ProductCard from '../components/products/ProductCard';
 export default function ProductsCataloguePage() {
   const { categorySlug } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
 
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
@@ -25,6 +26,7 @@ export default function ProductsCataloguePage() {
   const activePage = Number(searchParams.get('page')) || 1;
 
   const [searchInput, setSearchInput] = useState(activeSearch);
+  const productsSectionRef = useRef(null);
 
   useEffect(() => {
     setSearchInput(activeSearch);
@@ -59,12 +61,34 @@ export default function ProductsCataloguePage() {
     loadProducts();
   }, [loadProducts]);
 
+  useEffect(() => {
+    if (categorySlug && !loading && productsSectionRef.current) {
+      productsSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [categorySlug, loading]);
+
   const updateFilters = (updates) => {
     const next = new URLSearchParams(searchParams);
+    let nextCategory = categorySlug;
+
     Object.entries(updates).forEach(([k, v]) => {
-      if (!v || v === 'all') next.delete(k);
-      else next.set(k, String(v));
+      if (k === 'category') {
+        nextCategory = !v || v === 'all' ? null : String(v);
+        next.delete('category');
+      } else if (!v || v === 'all') {
+        next.delete(k);
+      } else {
+        next.set(k, String(v));
+      }
     });
+
+    if (Object.prototype.hasOwnProperty.call(updates, 'category')) {
+      const targetPath = nextCategory ? `/products/${nextCategory}` : '/products';
+      const qs = next.toString();
+      navigate(qs ? `${targetPath}?${qs}` : targetPath);
+      return;
+    }
+
     setSearchParams(next);
   };
 
@@ -75,7 +99,7 @@ export default function ProductsCataloguePage() {
 
   const handleClearFilters = () => {
     setSearchInput('');
-    setSearchParams({});
+    navigate('/products');
   };
 
   const activeCategoryObj = categories.find((c) => c.slug === activeCategory);
@@ -97,7 +121,9 @@ export default function ProductsCataloguePage() {
           </h1>
           <p className="mt-2 text-sm sm:text-base text-slate-300 max-w-2xl">
             {activeCategoryObj?.short_description ||
-              'Explore all six categories and 22 industrial lifting electromagnets, magnetic separators, and vibratory systems.'}
+              `Explore all ${categories.length || 6} categories and ${
+                categories.reduce((sum, c) => sum + Number(c.productCount || 0), 0) || meta.total || 'our'
+              } industrial lifting electromagnets, magnetic separators, and vibratory systems.`}
           </p>
         </div>
       </div>
@@ -161,7 +187,8 @@ export default function ProductsCataloguePage() {
           </div>
         </div>
 
-        {/* Results Count */}
+        {/* Results Count & Products Available */}
+        <div id="products-available" ref={productsSectionRef} className="scroll-mt-24 space-y-6">
         {!loading && !error && (
           <div className="flex items-center justify-between text-sm text-[#697586]">
             <p>
@@ -241,6 +268,7 @@ export default function ProductsCataloguePage() {
             )}
           </>
         )}
+        </div>
       </div>
     </div>
   );

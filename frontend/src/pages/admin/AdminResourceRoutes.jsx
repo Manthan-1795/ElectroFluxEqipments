@@ -153,17 +153,32 @@ export function ClientsManagerPage() {
       updateItem={updateAdminClient}
       deleteItem={deleteAdminClient}
       columns={[
-        { key: 'name', label: 'Client Name', render: (r) => <span className="font-semibold text-[#101D35]">{r.name}</span> },
-        { key: 'industry', label: 'Industry' },
+        {
+          key: 'logo_url',
+          label: 'Logo',
+          render: (r) =>
+            r.logo_url ? (
+              <img src={r.logo_url} alt={r.company_name} className="h-8 w-16 object-contain" />
+            ) : (
+              '—'
+            ),
+        },
+        { key: 'company_name', label: 'Company Name', render: (r) => <span className="font-semibold text-[#101D35]">{r.company_name}</span> },
+        { key: 'show_on_home', label: 'On Home', render: (r) => (r.show_on_home ? 'Yes' : 'No') },
         { key: 'display_order', label: 'Order' },
         { key: 'is_active', label: 'Status', render: (r) => statusBadge(r.is_active) },
       ]}
       fields={[
-        { name: 'name', label: 'Client Name', required: true },
-        { name: 'industry', label: 'Industry Sector' },
-        { name: 'logo_url', label: 'Client Logo', type: 'upload' },
-        { name: 'website_url', label: 'Website URL' },
-        { name: 'display_order', label: 'Display Order', type: 'number', defaultValue: 0 },
+        { name: 'company_name', label: 'Company Name', required: true },
+        { name: 'logo_url', label: 'Client Logo', type: 'upload', accept: 'image/*', required: true },
+        { name: 'show_on_home', label: 'Show on Homepage', type: 'checkbox', defaultValue: true },
+        {
+          name: 'display_order',
+          label: 'Display Order',
+          type: 'number',
+          defaultValue: 0,
+          helpText: 'Controls the sorting sequence on the website (smaller numbers appear first, e.g. 1 before 2).',
+        },
         { name: 'is_active', label: 'Published', type: 'checkbox', defaultValue: true },
       ]}
     />
@@ -182,16 +197,16 @@ export function TestimonialsManagerPage() {
       deleteItem={deleteAdminTestimonial}
       columns={[
         { key: 'client_name', label: 'Client / Person', render: (r) => <span className="font-semibold text-[#101D35]">{r.client_name}</span> },
-        { key: 'company', label: 'Company' },
-        { key: 'rating', label: 'Rating' },
+        { key: 'company_name', label: 'Company' },
+        { key: 'is_featured', label: 'Featured', render: (r) => (r.is_featured ? 'Yes' : 'No') },
         { key: 'is_active', label: 'Status', render: (r) => statusBadge(r.is_active) },
       ]}
       fields={[
         { name: 'client_name', label: 'Client Name', required: true },
         { name: 'designation', label: 'Designation' },
-        { name: 'company', label: 'Company Name' },
+        { name: 'company_name', label: 'Company Name' },
         { name: 'quote', label: 'Verified Quote', type: 'textarea', required: true, rows: 4 },
-        { name: 'rating', label: 'Rating (1-5)', type: 'number', defaultValue: 5 },
+        { name: 'is_featured', label: 'Featured on Homepage', type: 'checkbox', defaultValue: true },
         { name: 'is_active', label: 'Published', type: 'checkbox', defaultValue: true },
       ]}
     />
