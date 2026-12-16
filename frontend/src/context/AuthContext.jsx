@@ -1,48 +1,46 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { adminGetMe, adminLogin } from '../api/adminApi';
+import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { auth } from '../config/firebase';
 
 const AuthContext = createContext(null);
+
+function mapFirebaseUser(user) {
+  if (!user) return null;
+  return {
+    id: user.uid,
+    name: user.displayName || user.email?.split('@')[0] || 'Administrator',
+    full_name: user.displayName || user.email?.split('@')[0] || 'Administrator',
+    email: user.email,
+    role: 'super_admin',
+  };
+}
 
 export function AuthProvider({ children }) {
   const [admin, setAdmin] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const loadSession = async () => {
-    const token = localStorage.getItem('ef_admin_token');
-    if (!token) {
-      setAdmin(null);
-      setLoading(false);
-      return;
-    }
-    try {
-      const res = await adminGetMe();
-      setAdmin(res.data);
-    } catch {
-      localStorage.removeItem('ef_admin_token');
-      setAdmin(null);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    loadSession();
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setAdmin(mapFirebaseUser(user));
+      setLoading(false);
+    });
+    return () => unsubscribe();
   }, []);
 
   const login = async (email, password) => {
-    const res = await adminLogin({ email, password });
-    localStorage.setItem('ef_admin_token', res.data.token);
-    setAdmin(res.data.admin);
-    return res.data.admin;
+    const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+    const mapped = mapFirebaseUser(cred.user);
+    setAdmin(mapped);
+    return { admin: mapped };
   };
 
-  const logout = () => {
-    localStorage.removeItem('ef_admin_token');
+  const logout = async () => {
+    await signOut(auth);
     setAdmin(null);
   };
 
   return (
-    <AuthContext.Provider value={{ admin, loading, login, logout, refreshSession: loadSession }}>
+    <AuthContext.Provider value={{ admin, loading, login, logout, isAuthenticated: Boolean(admin) }}>
       {children}
     </AuthContext.Provider>
   );

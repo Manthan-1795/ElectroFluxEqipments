@@ -78,13 +78,13 @@ export default function GalleryPage() {
                 onClick={() => setLightboxImage(item)}
                 className="group relative overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm text-left"
               >
-                <div className="aspect-[4/3] overflow-hidden bg-slate-100">
+                <div className="aspect-[4/3] overflow-hidden bg-white p-2 flex items-center justify-center">
                   <img
                     src={item.image_url}
                     alt={item.alt_text || item.title}
                     loading="lazy"
                     decoding="async"
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
                 <div className="p-4 flex items-center justify-between gap-2">

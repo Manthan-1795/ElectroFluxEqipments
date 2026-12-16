@@ -13,14 +13,19 @@ import {
   Sparkles,
   TrendingUp,
 } from 'lucide-react';
-import { fetchAdminStats, fetchAdminAnalytics } from '../../api/adminApi';
+import { fetchAdminStats, fetchAdminAnalytics, runFirestoreInitialSeed } from '../../api/adminApi';
+import { useToast } from '../../context/ToastContext';
 import LoadingState from '../../components/common/LoadingState';
 import ErrorState from '../../components/common/ErrorState';
 
+const toDate = (value) => (typeof value?.toDate === 'function' ? value.toDate() : new Date(value));
+
 export default function AdminDashboardPage() {
+  const { showToast } = useToast();
   const [stats, setStats] = useState(null);
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [seeding, setSeeding] = useState(false);
   const [error, setError] = useState(null);
 
   const load = async () => {
@@ -44,7 +49,24 @@ export default function AdminDashboardPage() {
     load();
   }, []);
 
-  if (loading) return <LoadingState message="Loading live MySQL dashboard metrics..." />;
+  const handleSeedFirestore = async () => {
+    setSeeding(true);
+    try {
+      const res = await runFirestoreInitialSeed();
+      showToast({
+        type: 'success',
+        title: 'Firestore Seeded',
+        message: `Synced ${res?.seededProducts || 22} products, categories, industries, and services to Cloud Firestore.`,
+      });
+      await load();
+    } catch (err) {
+      showToast({ type: 'error', title: 'Seed Failed', message: err?.message || 'Unable to seed Firestore.' });
+    } finally {
+      setSeeding(false);
+    }
+  };
+
+  if (loading) return <LoadingState message="Loading live Cloud Firestore dashboard metrics..." />;
   if (error) return <ErrorState title="Dashboard Unavailable" message={error} onRetry={load} />;
 
   const cards = [
@@ -63,11 +85,21 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-[#101D35]">Dashboard Overview</h1>
-        <p className="text-sm text-[#697586] mt-1">
-          Live metrics queried directly from MySQL.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-[#101D35]">Dashboard Overview</h1>
+          <p className="text-sm text-[#697586] mt-1">
+            Live metrics queried directly from Cloud Firestore.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleSeedFirestore}
+          disabled={seeding}
+          className="inline-flex items-center gap-2 rounded-lg bg-[#101D35] px-4 py-2 text-xs font-semibold text-white hover:bg-[#174A78] disabled:opacity-50 self-start sm:self-auto"
+        >
+          {seeding ? 'Syncing Firestore...' : 'Seed / Sync Initial Catalogue to Firestore'}
+        </button>
       </div>
 
       {/* 8 KPI Cards */}
@@ -278,7 +310,7 @@ export default function AdminDashboardPage() {
                       </span>
                     </td>
                     <td className="py-3 px-4 text-xs text-[#697586]">
-                      {e.created_at ? new Date(e.created_at).toLocaleDateString() : '—'}
+                      {e.created_at ? toDate(e.created_at).toLocaleDateString() : '—'}
                     </td>
                   </tr>
                 ))

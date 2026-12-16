@@ -1,0 +1,359 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Note on Admin Authentication:
+    // Matches storage.rules: any authenticated Firebase Auth user
+    // (request.auth != null) is treated as an admin. If non-admin
+    // users are added to Firebase Auth in the future, harden isAdmin()
+    // to check custom claims (e.g., request.auth.token.admin == true).
+    //
+    // Public Read-Only Catalogue & Content Collections:
+    //   - product_categories, products, industries, services, clients,
+    //     testimonials, blogs, careers, brochures, faqs,
+    //     gallery_images, website_settings
+    //   - Special case on `products`: public visitors may increment
+    //     `view_count` by exactly +1 when no other field is modified.
+    //
+    // Public Write-Once (Create-Only) Submission Collections:
+    //   - Collection: enquiries
+    //     Fields:
+    //       - name: string (required, 1..120 chars)
+    //       - email: string (required, valid email, <= 180 chars)
+    //       - phone: string (required, 5..40 chars)
+    //       - status: string (required, must be 'new' on create;
+    //         'new'|'contacted'|'in_progress'|'quoted'|'closed' on admin update)
+    //       - reference_code: string (optional, <= 40 chars)
+    //       - product_id: string|int (optional)
+    //       - assigned_admin_id: string|int (optional)
+    //       - product_category: string (optional, <= 150 chars)
+    //       - product_name: string (optional, <= 180 chars)
+    //       - industry_name: string (optional, <= 150 chars)
+    //       - quantity_required: string (optional, <= 80 chars)
+    //       - application_details: string (optional, <= 5000 chars)
+    //       - enquiry_type: string (optional, enum)
+    //       - company_name: string (optional, <= 160 chars)
+    //       - designation: string (optional, <= 120 chars)
+    //       - message: string (optional, <= 5000 chars)
+    //       - service_details_json: map|list|string (optional, bounded)
+    //       - attachment_urls_json / attachment_urls: list (optional, <= 10 items)
+    //       - createdAt / updatedAt / created_at / updated_at: timestamp (optional)
+    //
+    //   - Collection: job_applications
+    //     Fields:
+    //       - name: string (required, 1..120 chars)
+    //       - email: string (required, valid email, <= 180 chars)
+    //       - phone: string (required, 5..40 chars)
+    //       - status: string (required, must be 'New' on create;
+    //         allowed workflow statuses on admin update)
+    //       - career_id: string|int (optional)
+    //       - career_title: string (optional, <= 200 chars)
+    //       - resume_url: string (optional, valid http/https URL, <= 500 chars)
+    //       - cover_letter: string (optional, <= 5000 chars)
+    //       - createdAt / updatedAt / created_at / updated_at: timestamp (optional)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated();
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+        request.resource.data[field] == null ||
+        (request.resource.data[field] is string &&
+         request.resource.data[field].size() >= minLen &&
+         request.resource.data[field].size() <= maxLen);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 180 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+        url.size() <= 500 &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidOptionalUrl(field) {
+      return !(field in request.resource.data) ||
+        request.resource.data[field] == null ||
+        request.resource.data[field] == '' ||
+        isValidUrl(request.resource.data[field]);
+    }
+
+    function isValidOptionalTimestamp(field) {
+      return !(field in request.resource.data) ||
+        request.resource.data[field] == null ||
+        request.resource.data[field] is timestamp;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    // Generic validator for admin-managed catalogue/content documents
+    function isValidCmsDocument(data) {
+      return data.keys().size() > 0 &&
+        data.keys().size() <= 50 &&
+        isValidOptionalString('name', 1, 250) &&
+        isValidOptionalString('title', 1, 250) &&
+        isValidOptionalString('slug', 1, 250);
+    }
+
+    // Validator for products (called on admin create and admin update)
+    function isValidProduct(data) {
+      return isValidCmsDocument(data) &&
+        (!('view_count' in data) || (data.view_count is int && data.view_count >= 0));
+    }
+
+    // Atomic +1 view_count increment for public visitors on products
+    function isValidProductViewIncrement() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['view_count']) &&
+        request.resource.data.view_count is int &&
+        (
+          ('view_count' in resource.data &&
+           resource.data.view_count is int &&
+           request.resource.data.view_count == resource.data.view_count + 1) ||
+          (!('view_count' in resource.data) &&
+           request.resource.data.view_count == 1)
+        );
+    }
+
+    // Validator for enquiries (shared base for create and update)
+    function isValidEnquiryBase(data) {
+      return hasRequiredFields(['name', 'email', 'phone', 'status']) &&
+        hasOnlyAllowedFields([
+          'reference_code', 'product_id', 'assigned_admin_id',
+          'product_category', 'product_name', 'industry_name',
+          'quantity_required', 'application_details', 'enquiry_type',
+          'name', 'company_name', 'designation', 'email', 'phone',
+          'message', 'service_details_json', 'attachment_urls_json',
+          'attachment_urls', 'notes', 'status',
+          'createdAt', 'updatedAt', 'created_at', 'updated_at'
+        ]) &&
+        validStringLength('name', 1, 120) &&
+        isValidEmail(data.email) &&
+        validStringLength('phone', 5, 40) &&
+        isValidOptionalString('reference_code', 1, 40) &&
+        isValidOptionalString('product_category', 0, 150) &&
+        isValidOptionalString('product_name', 0, 180) &&
+        isValidOptionalString('industry_name', 0, 150) &&
+        isValidOptionalString('quantity_required', 0, 80) &&
+        isValidOptionalString('application_details', 0, 5000) &&
+        isValidOptionalString('company_name', 0, 160) &&
+        isValidOptionalString('designation', 0, 120) &&
+        isValidOptionalString('message', 0, 5000) &&
+        (!('notes' in data) || data.notes == null ||
+          (data.notes is list && data.notes.size() <= 100)) &&
+        (!('enquiry_type' in data) || data.enquiry_type == null ||
+          data.enquiry_type in ['general', 'product_quote', 'brochure_download', 'industry_quote', 'service_repair']) &&
+        (!('attachment_urls' in data) || data.attachment_urls == null ||
+          (data.attachment_urls is list && data.attachment_urls.size() <= 10)) &&
+        (!('attachment_urls_json' in data) || data.attachment_urls_json == null ||
+          (data.attachment_urls_json is list && data.attachment_urls_json.size() <= 10)) &&
+        (!('service_details_json' in data) || data.service_details_json == null ||
+          (data.service_details_json is map && data.service_details_json.keys().size() <= 20) ||
+          (data.service_details_json is string && data.service_details_json.size() <= 5000)) &&
+        isValidOptionalTimestamp('createdAt') &&
+        isValidOptionalTimestamp('updatedAt') &&
+        isValidOptionalTimestamp('created_at') &&
+        isValidOptionalTimestamp('updated_at');
+    }
+
+    function isValidEnquiryCreate(data) {
+      return isValidEnquiryBase(data) && data.status == 'new' && !('notes' in data);
+    }
+
+    function isValidEnquiryUpdate(data) {
+      return isValidEnquiryBase(data) &&
+        data.status in ['new', 'contacted', 'in_progress', 'quoted', 'closed'] &&
+        areImmutableFieldsUnchanged(['createdAt', 'created_at', 'reference_code']);
+    }
+
+    // Validator for job_applications (shared base for create and update)
+    function isValidJobApplicationBase(data) {
+      return hasRequiredFields(['name', 'email', 'phone', 'status']) &&
+        hasOnlyAllowedFields([
+          'career_id', 'career_title', 'name', 'email', 'phone',
+          'resume_url', 'cover_letter', 'status',
+          'createdAt', 'updatedAt', 'created_at', 'updated_at'
+        ]) &&
+        validStringLength('name', 1, 120) &&
+        isValidEmail(data.email) &&
+        validStringLength('phone', 5, 40) &&
+        isValidOptionalString('career_title', 0, 200) &&
+        isValidOptionalUrl('resume_url') &&
+        isValidOptionalString('cover_letter', 0, 5000) &&
+        isValidOptionalTimestamp('createdAt') &&
+        isValidOptionalTimestamp('updatedAt') &&
+        isValidOptionalTimestamp('created_at') &&
+        isValidOptionalTimestamp('updated_at');
+    }
+
+    function isValidJobApplicationCreate(data) {
+      return isValidJobApplicationBase(data) && data.status == 'New';
+    }
+
+    function isValidJobApplicationUpdate(data) {
+      return isValidJobApplicationBase(data) &&
+        data.status in [
+          'New', 'new', 'Reviewed', 'reviewed', 'shortlisted', 'Shortlisted',
+          'interviewed', 'Interviewed', 'rejected', 'Rejected',
+          'hired', 'Hired'
+        ] &&
+        areImmutableFieldsUnchanged(['createdAt', 'created_at']);
+    }
+
+    // ===============================================================
+    // 1. Public Read-Only Catalogue & Content Collections
+    // ===============================================================
+
+    match /product_categories/{docId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidCmsDocument(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /products/{docId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidProduct(request.resource.data);
+      allow update: if (isAdmin() && isValidProduct(request.resource.data)) ||
+        isValidProductViewIncrement();
+      allow delete: if isAdmin();
+    }
+
+    match /industries/{docId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidCmsDocument(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /services/{docId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidCmsDocument(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /clients/{docId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidCmsDocument(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /testimonials/{docId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidCmsDocument(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /blogs/{docId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidCmsDocument(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /careers/{docId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidCmsDocument(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /brochures/{docId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidCmsDocument(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /faqs/{docId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidCmsDocument(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /gallery_images/{docId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidCmsDocument(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /website_settings/{docId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidCmsDocument(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // ===============================================================
+    // 2. Public Write-Once (Create-Only) Visitor Submissions
+    // ===============================================================
+
+    match /enquiries/{docId} {
+      allow read: if isAdmin();
+      allow create: if isValidEnquiryCreate(request.resource.data);
+      allow update: if isAdmin() && isValidEnquiryUpdate(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /job_applications/{docId} {
+      allow read: if isAdmin();
+      allow create: if isValidJobApplicationCreate(request.resource.data);
+      allow update: if isAdmin() && isValidJobApplicationUpdate(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // ===============================================================
+    // 3. Default Deny All Unmatched Paths
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -12,6 +12,8 @@ const STATUS_STYLES = {
   Rejected: 'bg-red-50 text-red-700 border-red-200',
 };
 
+const toDate = (value) => (typeof value?.toDate === 'function' ? value.toDate() : new Date(value));
+
 export default function ApplicationsManagerPage() {
   const { showToast } = useToast();
   const [applications, setApplications] = useState([]);
@@ -156,7 +158,7 @@ export default function ApplicationsManagerPage() {
                       )}
                     </td>
                     <td className="px-4 py-3.5 text-xs text-[#697586]">
-                      {app.created_at ? new Date(app.created_at).toLocaleDateString() : '—'}
+                      {app.created_at ? toDate(app.created_at).toLocaleDateString() : '—'}
                     </td>
                     <td className="px-4 py-3.5">
                       <select

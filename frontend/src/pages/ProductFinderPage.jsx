@@ -298,7 +298,7 @@ export default function ProductFinderPage() {
                           '/placeholder-equipment.jpg'
                         }
                         alt={product.name}
-                        className="w-full sm:w-40 h-32 object-cover rounded-lg border border-slate-200 shrink-0"
+                        className="w-full sm:w-44 h-36 object-contain bg-white p-2 rounded-lg border border-slate-200 shrink-0"
                       />
                       <div className="flex-1 space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">

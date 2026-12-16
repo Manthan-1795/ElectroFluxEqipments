@@ -246,7 +246,7 @@ export default function ProductDetailPage() {
                     <img
                       src={img.image_url}
                       alt={img.alt_text || product.name}
-                      className="w-full h-full object-cover rounded"
+                      className="w-full h-full object-contain rounded"
                     />
                   </button>
                 ))}

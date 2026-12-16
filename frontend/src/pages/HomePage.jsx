@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
   Award,
@@ -20,18 +20,19 @@ import {
   Wheat,
   Wrench,
   Zap,
-} from 'lucide-react';
-import { fetchHomeData } from '../api/publicApi';
-import { useModal } from '../context/ModalContext';
-import Button from '../components/common/Button';
-import SectionHeading from '../components/common/SectionHeading';
-import LoadingState from '../components/common/LoadingState';
-import ErrorState from '../components/common/ErrorState';
-import CategoryCard from '../components/products/CategoryCard';
-import ProductCard from '../components/products/ProductCard';
-import IndustryCard from '../components/industries/IndustryCard';
-import FaqAccordion from '../components/home/FaqAccordion';
-import SeoHead from '../components/common/SeoHead';
+} from "lucide-react";
+import { fetchHomeData } from "../api/publicApi";
+import { useModal } from "../context/ModalContext";
+import Button from "../components/common/Button";
+import SectionHeading from "../components/common/SectionHeading";
+import LoadingState from "../components/common/LoadingState";
+import ErrorState from "../components/common/ErrorState";
+import CategoryCard from "../components/products/CategoryCard";
+import ProductCard from "../components/products/ProductCard";
+import IndustryCard from "../components/industries/IndustryCard";
+import FaqAccordion from "../components/home/FaqAccordion";
+import SeoHead from "../components/common/SeoHead";
+import Reveal from "../components/common/Reveal";
 
 const ICON_MAP = {
   Hammer,
@@ -50,72 +51,72 @@ const ICON_MAP = {
 const WHY_CHOOSE_ITEMS = [
   {
     icon: ShieldCheck,
-    title: 'ISO 9001:2015 Certified Quality',
+    title: "ISO 9001:2015 Certified Quality",
     description:
-      'Strict quality control using IS 4491-1994 steel castings, IS-276:2000 manganese bumper plates, and Class H DFGC insulated coils.',
+      "Strict quality control using IS 4491-1994 steel castings, IS-276:2000 manganese bumper plates, and Class H DFGC insulated coils.",
   },
   {
     icon: Award,
-    title: '1-Year Service Warranty',
+    title: "1-Year Service Warranty",
     description:
       'Industry-distinct 1-year warranty on manufactured equipment and repaired electromagnets, reflecting "fit and forgotten" durability.',
   },
   {
     icon: CheckCircle2,
-    title: '80% Repeat Customer Rate',
+    title: "80% Repeat Customer Rate",
     description:
-      'Long-term industrial partnerships built on consistent performance, dependable after-sales support, and workable delivery timelines.',
+      "Long-term industrial partnerships built on consistent performance, dependable after-sales support, and workable delivery timelines.",
   },
   {
     icon: Wrench,
-    title: 'Custom Application Engineering',
+    title: "Custom Application Engineering",
     description:
-      'Tailored magnet diameters, coil voltages, duty cycles, and separator configurations based on thorough shop-floor analysis.',
+      "Tailored magnet diameters, coil voltages, duty cycles, and separator configurations based on thorough shop-floor analysis.",
   },
   {
     icon: Cpu,
-    title: 'Continuous R&D & Innovation',
+    title: "Continuous R&D & Innovation",
     description:
-      'Ongoing investment in technological upgradation, SCR/IGBT control panels, and high-gradient magnetic circuits.',
+      "Ongoing investment in technological upgradation, SCR/IGBT control panels, and high-gradient magnetic circuits.",
   },
   {
     icon: Globe2,
-    title: 'India & Global Export Footprint',
+    title: "India & Global Export Footprint",
     description:
-      'Serving major industrial plants across India, Africa, the Gulf countries, and South Asian markets since 2005.',
+      "Serving major industrial plants across India, Africa, the Gulf countries, and South Asian markets since 2005.",
   },
 ];
 
 const GALLERY_PHOTOS = [
   {
-    src: 'https://electrofluxpvtltd.com/wp-content/uploads/2024/01/about-image4.webp',
-    alt: 'Electro Flux manufacturing unit and electromagnet assembly',
-    caption: 'Heavy-Duty Electromagnet Manufacturing',
+    src: "https://electrofluxpvtltd.com/wp-content/uploads/2024/01/about-image4.webp",
+    alt: "Electro Flux manufacturing unit and electromagnet assembly",
+    caption: "Heavy-Duty Electromagnet Manufacturing",
   },
   {
-    src: 'https://electrofluxpvtltd.com/wp-content/uploads/2024/01/about-image3.webp',
-    alt: 'Industrial lifting magnet fabrication at Chennai facility',
-    caption: 'Precision Fabrication & Testing',
+    src: "https://electrofluxpvtltd.com/wp-content/uploads/2024/01/about-image3.webp",
+    alt: "Industrial lifting magnet fabrication at Chennai facility",
+    caption: "Precision Fabrication & Testing",
   },
   {
-    src: 'https://electrofluxpvtltd.com/wp-content/uploads/2024/03/quality-policy.webp',
-    alt: 'Quality inspection and testing at Electro Flux',
-    caption: 'ISO 9001:2015 Quality Assurance',
+    src: "https://electrofluxpvtltd.com/wp-content/uploads/2024/03/quality-policy.webp",
+    alt: "Quality inspection and testing at Electro Flux",
+    caption: "ISO 9001:2015 Quality Assurance",
   },
   {
-    src: 'https://electrofluxpvtltd.com/wp-content/uploads/2024/04/circular-lifting-electromagnet-service-rewinding.jpg',
-    alt: 'Circular lifting electromagnet coil rewinding service',
-    caption: 'Circular Magnet Rewinding & Overhaul',
+    src: "https://electrofluxpvtltd.com/wp-content/uploads/2024/04/circular-lifting-electromagnet-service-rewinding.jpg",
+    alt: "Circular lifting electromagnet coil rewinding service",
+    caption: "Circular Magnet Rewinding & Overhaul",
   },
   {
-    src: 'https://electrofluxpvtltd.com/wp-content/uploads/2024/01/serv-repair4.png',
-    alt: 'Industrial magnetic separator setup',
-    caption: 'Overband & Suspension Separator Setup',
+    src: "https://electrofluxpvtltd.com/wp-content/uploads/2024/01/serv-repair4.png",
+    alt: "Industrial magnetic separator setup",
+    caption: "Overband & Suspension Separator Setup",
   },
   {
-    src: 'https://electrofluxpvtltd.com/wp-content/uploads/2024/01/serv-repair7.png',
-    alt: 'Electromagnet coil winding unit',
-    caption: 'Class H Coil Winding & Insulation',
+    src: "https://electrofluxpvtltd.com/wp-content/uploads/2024/01/serv-repair7.png",
+    alt: "Electromagnet coil winding unit",
+    caption: "Class H Coil Winding & Insulation",
   },
 ];
 
@@ -132,7 +133,7 @@ export default function HomePage() {
       const res = await fetchHomeData();
       setHomeData(res.data);
     } catch (err) {
-      setError(err.message || 'Unable to connect to Electro Flux API.');
+      setError(err.message || "Unable to connect to Electro Flux API.");
     } finally {
       setLoading(false);
     }
@@ -164,61 +165,113 @@ export default function HomePage() {
           alt="Industrial crane operating an Electro Flux lifting electromagnet"
           className="absolute inset-0 w-full h-full object-cover opacity-25"
         />
-        <div className="relative container-industrial py-20 sm:py-28 lg:py-32">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="max-w-3xl"
-          >
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold uppercase tracking-wider text-[#F28C28]">
-              Established 2005 • ISO 9001:2015 Certified • Chennai, India
-            </span>
-            <h1 className="mt-5 text-3xl sm:text-5xl font-extrabold text-white leading-tight">
-              Engineering Powerful Magnetic Solutions for Modern Industries.
-            </h1>
-            <p className="mt-5 text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
-              Electro Flux Equipments Pvt. Ltd. manufactures and exports heavy-duty industrial
-              lifting electromagnets, excavator magnets, conveyor magnetic separators, and vibrating
-              material handling equipment engineered for continuous industrial performance.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Link to="/products">
-                <Button variant="accent" size="lg" rightIcon={ArrowRight}>
-                  Explore Our Products
+        <div className="relative container-industrial py-10 sm:py-14 lg:py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35 }}
+              className="lg:col-span-7"
+            >
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold uppercase tracking-wider text-[#F28C28]">
+                Established 2005 • ISO 9001:2015 Certified • Chennai, India
+              </span>
+              <h1 className="mt-4 text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-white leading-tight">
+                Engineering Powerful Magnetic Solutions for Modern Industries.
+              </h1>
+              <p className="mt-3.5 text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">
+                Electro Flux Equipments Pvt. Ltd. manufactures and exports
+                heavy-duty industrial lifting electromagnets, excavator magnets,
+                conveyor magnetic separators, and vibrating material handling
+                equipment engineered for continuous industrial performance.
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-3.5">
+                <Link to="/products">
+                  <Button variant="accent" size="md" rightIcon={ArrowRight}>
+                    Explore Our Products
+                  </Button>
+                </Link>
+                <Button
+                  variant="outline"
+                  size="md"
+                  className="!bg-transparent !text-white !border-white/40 hover:!bg-white/10"
+                  onClick={() => openEnquiryModal({ mode: "quote" })}
+                >
+                  Request a Quote
                 </Button>
-              </Link>
-              <Button
-                variant="outline"
-                size="lg"
-                className="!bg-transparent !text-white !border-white/40 hover:!bg-white/10"
-                onClick={() => openEnquiryModal({ mode: 'quote' })}
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.08 }}
+              className="lg:col-span-5 grid grid-cols-2 gap-3"
+            >
+              <div className="rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm p-4">
+                <p className="text-lg font-bold text-white">ISO 9001:2015</p>
+                <p className="text-xs text-slate-300 mt-0.5">
+                  Certified Quality Systems
+                </p>
+              </div>
+              <div className="rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm p-4">
+                <p className="text-lg font-bold text-[#F28C28]">
+                  1-Year Warranty
+                </p>
+                <p className="text-xs text-slate-300 mt-0.5">
+                  Products &amp; Repaired Magnets
+                </p>
+              </div>
+              <Link
+                to="/product-finder"
+                className="rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur-sm p-4 transition-colors"
               >
-                Request a Quote
-              </Button>
-            </div>
-          </motion.div>
+                <p className="text-sm font-bold text-white flex items-center justify-between">
+                  <span>Smart Finder</span>
+                  <ArrowRight className="w-4 h-4 text-[#F28C28]" />
+                </p>
+                <p className="text-xs text-slate-300 mt-0.5">
+                  Match equipment in 5 steps
+                </p>
+              </Link>
+              <Link
+                to="/compare"
+                className="rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur-sm p-4 transition-colors"
+              >
+                <p className="text-sm font-bold text-white flex items-center justify-between">
+                  <span>Compare Models</span>
+                  <ArrowRight className="w-4 h-4 text-[#F28C28]" />
+                </p>
+                <p className="text-xs text-slate-300 mt-0.5">
+                  Side-by-side specs
+                </p>
+              </Link>
+            </motion.div>
+          </div>
         </div>
       </section>
 
       {/* SECTION 2 - COMPANY INTRODUCTION */}
       <section className="bg-white border-b border-slate-200 section-padding">
         <div className="container-industrial grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-7">
+          <Reveal className="lg:col-span-7">
             <SectionHeading
               eyebrow="About Electro Flux"
               title="Over Two Decades of Industrial Magnetic Engineering"
               subtitle="Founded in 2005 in Chennai, Electro Flux Equipments Pvt. Ltd. is an ISO 9001:2015 certified manufacturer, customizer, and exporter serving India, Africa, the Gulf countries, and South Asian markets."
             />
             <p className="mt-4 text-sm sm:text-base text-[#697586] leading-relaxed">
-              From steel mills and foundries to coal handling plants and mineral beneficiation lines,
-              every Electro Flux system is engineered through in-depth shop-floor analysis to maximize
-              operational uptime, safety, and ferrous recovery.
+              From steel mills and foundries to coal handling plants and mineral
+              beneficiation lines, every Electro Flux system is engineered
+              through in-depth shop-floor analysis to maximize operational
+              uptime, safety, and ferrous recovery.
             </p>
             <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div className="p-4 rounded-xl bg-[#F4F6F9] border border-slate-200">
                 <p className="text-xl font-bold text-[#101D35]">Est. 2005</p>
-                <p className="text-xs text-[#697586] mt-0.5">Chennai Headquarters</p>
+                <p className="text-xs text-[#697586] mt-0.5">
+                  Chennai Headquarters
+                </p>
               </div>
               <div className="p-4 rounded-xl bg-[#F4F6F9] border border-slate-200">
                 <p className="text-xl font-bold text-[#101D35]">ISO 9001</p>
@@ -226,11 +279,15 @@ export default function HomePage() {
               </div>
               <div className="p-4 rounded-xl bg-[#F4F6F9] border border-slate-200">
                 <p className="text-xl font-bold text-[#101D35]">1 Year</p>
-                <p className="text-xs text-[#697586] mt-0.5">Service Warranty</p>
+                <p className="text-xs text-[#697586] mt-0.5">
+                  Service Warranty
+                </p>
               </div>
               <div className="p-4 rounded-xl bg-[#F4F6F9] border border-slate-200">
                 <p className="text-xl font-bold text-[#101D35]">80%</p>
-                <p className="text-xs text-[#697586] mt-0.5">Repeat Customers</p>
+                <p className="text-xs text-[#697586] mt-0.5">
+                  Repeat Customers
+                </p>
               </div>
             </div>
             <div className="mt-6">
@@ -242,18 +299,19 @@ export default function HomePage() {
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
-          </div>
+          </Reveal>
 
-          <div className="lg:col-span-5">
-            <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-card bg-[#F4F6F9]">
+          <Reveal className="lg:col-span-5" direction="left">
+            <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-card bg-white p-3 flex items-center justify-center">
               <img
                 src="https://electrofluxpvtltd.com/wp-content/uploads/2024/01/about-image4.webp"
                 alt="Electro Flux manufacturing facility in Ambattur, Chennai"
                 loading="lazy"
-                className="w-full h-80 object-cover"
+                decoding="async"
+                className="w-full h-80 object-contain"
               />
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -284,8 +342,13 @@ export default function HomePage() {
                 <Link to="/products">
                   <Button variant="outline" size="sm" rightIcon={ArrowRight}>
                     {(() => {
-                      const total = categories.reduce((sum, c) => sum + Number(c.productCount || 0), 0);
-                      return total > 0 ? `View All ${total} Products` : 'View All Products';
+                      const total = categories.reduce(
+                        (sum, c) => sum + Number(c.productCount || 0),
+                        0,
+                      );
+                      return total > 0
+                        ? `View All ${total} Products`
+                        : "View All Products";
                     })()}
                   </Button>
                 </Link>
@@ -366,8 +429,8 @@ export default function HomePage() {
                   Why Industries Choose Electro Flux
                 </h2>
                 <p className="mt-3 text-sm sm:text-base text-slate-300">
-                  Built on ISO 9001:2015 manufacturing standards, responsive technical support, and
-                  long-term equipment reliability.
+                  Built on ISO 9001:2015 manufacturing standards, responsive
+                  technical support, and long-term equipment reliability.
                 </p>
               </div>
 
@@ -380,7 +443,9 @@ export default function HomePage() {
                       className="rounded-xl bg-white/5 border border-white/10 p-6 hover:bg-white/10 transition-colors"
                     >
                       <Icon className="w-6 h-6 text-[#F28C28]" />
-                      <h3 className="mt-4 text-lg font-bold text-white">{item.title}</h3>
+                      <h3 className="mt-4 text-lg font-bold text-white">
+                        {item.title}
+                      </h3>
                       <p className="mt-2 text-sm text-slate-300 leading-relaxed">
                         {item.description}
                       </p>
@@ -402,7 +467,9 @@ export default function HomePage() {
                 />
                 <div className="flex flex-wrap gap-3">
                   <Link to="/services">
-                    <Button variant="outline" size="sm">Service Scope</Button>
+                    <Button variant="outline" size="sm">
+                      Service Scope
+                    </Button>
                   </Link>
                   <Link to="/service-and-repair-work">
                     <Button variant="primary" size="sm" rightIcon={ArrowRight}>
@@ -422,7 +489,9 @@ export default function HomePage() {
                       <Wrench className="w-5 h-5" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-bold text-[#101D35]">{svc.name}</h3>
+                      <h3 className="text-lg font-bold text-[#101D35]">
+                        {svc.name}
+                      </h3>
                       <p className="mt-1.5 text-sm text-[#697586] leading-relaxed">
                         {svc.description}
                       </p>
@@ -447,14 +516,19 @@ export default function HomePage() {
                     key={photo.src}
                     className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-card"
                   >
-                    <img
-                      src={photo.src}
-                      alt={photo.alt}
-                      loading="lazy"
-                      className="w-full h-52 object-cover"
-                    />
+                    <div className="bg-white p-2 h-56 flex items-center justify-center">
+                      <img
+                        src={photo.src}
+                        alt={photo.alt}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
                     <div className="px-4 py-3 border-t border-slate-100">
-                      <p className="text-sm font-semibold text-[#101D35]">{photo.caption}</p>
+                      <p className="text-sm font-semibold text-[#101D35]">
+                        {photo.caption}
+                      </p>
                     </div>
                   </div>
                 ))}
@@ -473,7 +547,9 @@ export default function HomePage() {
                 />
                 <Link to="/clients">
                   <Button variant="outline" size="sm" rightIcon={ArrowRight}>
-                    {clients.length > 0 ? `View All ${clients.length} Clients` : 'View All Clients'}
+                    {clients.length > 0
+                      ? `View All ${clients.length} Clients`
+                      : "View All Clients"}
                   </Button>
                 </Link>
               </div>
@@ -511,11 +587,17 @@ export default function HomePage() {
                       key={t.id}
                       className="bg-white rounded-xl border border-slate-200 p-6 shadow-card"
                     >
-                      <p className="text-sm text-[#1C2635] italic leading-relaxed">"{t.quote}"</p>
+                      <p className="text-sm text-[#1C2635] italic leading-relaxed">
+                        "{t.quote}"
+                      </p>
                       <div className="mt-4 pt-3 border-t border-slate-100">
-                        <p className="text-sm font-bold text-[#101D35]">{t.client_name}</p>
+                        <p className="text-sm font-bold text-[#101D35]">
+                          {t.client_name}
+                        </p>
                         <p className="text-xs text-[#697586]">
-                          {[t.designation, t.company_name].filter(Boolean).join(' • ')}
+                          {[t.designation, t.company_name]
+                            .filter(Boolean)
+                            .join(" • ")}
                         </p>
                       </div>
                     </div>
@@ -524,9 +606,10 @@ export default function HomePage() {
               ) : (
                 <div className="mt-8 max-w-2xl mx-auto bg-white rounded-xl border border-slate-200 p-8 text-center shadow-card">
                   <p className="text-sm text-[#697586] leading-relaxed">
-                    Electro Flux maintains an 80% repeat customer rate across steel, foundry, cement,
-                    power, and mining plants. Client reference lists and verified project case studies
-                    are available from our sales engineering team upon request.
+                    Electro Flux maintains an 80% repeat customer rate across
+                    steel, foundry, cement, power, and mining plants. Client
+                    reference lists and verified project case studies are
+                    available from our sales engineering team upon request.
                   </p>
                   <div className="mt-5">
                     <Link to="/clients">
@@ -564,8 +647,9 @@ export default function HomePage() {
               Let&apos;s Find the Right Magnetic Solution for Your Industry.
             </h2>
             <p className="mt-2 text-sm sm:text-base text-slate-200">
-              Share your crane capacity, conveyor width, material characteristics, or repair details
-              with our Chennai engineering team.
+              Share your crane capacity, conveyor width, material
+              characteristics, or repair details with our Chennai engineering
+              team.
             </p>
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">
@@ -573,7 +657,7 @@ export default function HomePage() {
               variant="accent"
               size="lg"
               rightIcon={ArrowRight}
-              onClick={() => openEnquiryModal({ mode: 'quote' })}
+              onClick={() => openEnquiryModal({ mode: "quote" })}
             >
               Request a Quote
             </Button>

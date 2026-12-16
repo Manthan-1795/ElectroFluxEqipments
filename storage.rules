@@ -1,0 +1,22 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Public assets can be downloaded, while writes require Firebase Authentication.
+    match /{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Public enquiry attachments: images/PDF only, maximum 10 MB.
+    match /enquiries/{fileName} {
+      allow create: if request.resource.size <= 10 * 1024 * 1024
+                    && request.resource.contentType.matches('image/.*|application/pdf');
+    }
+
+    // Public job resumes: PDF/DOC/DOCX only, maximum 5 MB.
+    match /resumes/{fileName} {
+      allow create: if request.resource.size <= 5 * 1024 * 1024
+                    && request.resource.contentType.matches('application/pdf|application/msword|application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    }
+  }
+}

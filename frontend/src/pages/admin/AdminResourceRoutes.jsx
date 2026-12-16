@@ -358,7 +358,7 @@ export function GalleryManagerPage() {
           label: 'Preview',
           render: (r) =>
             r.image_url ? (
-              <img src={r.image_url} alt={r.alt_text || r.title || 'Gallery'} className="h-12 w-16 rounded object-cover" />
+              <img src={r.image_url} alt={r.alt_text || r.title || 'Gallery'} className="h-12 w-16 rounded object-contain bg-white" />
             ) : (
               '—'
             ),

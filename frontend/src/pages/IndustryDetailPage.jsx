@@ -143,13 +143,14 @@ export default function IndustryDetailPage() {
               {images.map((img) => (
                 <div
                   key={img.url}
-                  className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-card"
+                  className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-card p-3 flex items-center justify-center h-64"
                 >
                   <img
                     src={img.url}
                     alt={img.alt || industry.name}
                     loading="lazy"
-                    className="w-full h-64 object-cover"
+                    decoding="async"
+                    className="w-full h-full object-contain"
                   />
                 </div>
               ))}

@@ -10,14 +10,15 @@ export default function CategoryCard({ name, slug, short_description, hero_image
       to={`/products/${slug}`}
       className="group bg-white rounded-xl border border-slate-200 shadow-card hover:shadow-card-hover hover:border-[#174A78]/40 transition-all duration-200 overflow-hidden flex flex-col"
     >
-      <div className="h-44 bg-[#F4F6F9] border-b border-slate-100 overflow-hidden flex items-center justify-center">
+      <div className="h-48 bg-white border-b border-slate-100 overflow-hidden flex items-center justify-center p-3">
         {hero_image_url && !imgError ? (
           <img
             src={hero_image_url}
             alt={name}
             onError={() => setImgError(true)}
             loading="lazy"
-            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+            decoding="async"
+            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 ease-out"
           />
         ) : (
           <Layers className="w-10 h-10 text-[#174A78]/50" />

@@ -196,11 +196,11 @@ export default function ProductComparePage() {
                   {compareData.products.map((prod) => (
                     <th key={prod.id} className="p-4 align-top border-l border-slate-200">
                       <div className="space-y-3">
-                        <div className="aspect-[16/10] w-full overflow-hidden rounded-lg bg-slate-100 border border-slate-200">
+                        <div className="aspect-[16/10] w-full overflow-hidden rounded-lg bg-white border border-slate-200 p-2 flex items-center justify-center">
                           <img
                             src={prod.primary_image_url || prod.images?.[0]?.image_url || '/placeholder-equipment.jpg'}
                             alt={prod.name}
-                            className="h-full w-full object-cover"
+                            className="h-full w-full object-contain"
                           />
                         </div>
                         <div>

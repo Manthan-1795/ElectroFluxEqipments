@@ -91,7 +91,7 @@ export default function BlogDetailPage() {
           <img
             src={blog.featured_image_url}
             alt={blog.title}
-            className="w-full max-h-[420px] object-cover rounded-xl border border-slate-200"
+            className="w-full max-h-[420px] object-contain bg-white p-2 rounded-xl border border-slate-200"
           />
         )}
 

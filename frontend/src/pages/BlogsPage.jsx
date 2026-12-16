@@ -109,11 +109,13 @@ export default function BlogsPage() {
                 >
                   <div>
                     {blog.featured_image_url && (
-                      <div className="aspect-[16/9] bg-slate-100 overflow-hidden">
+                      <div className="aspect-[16/9] bg-white p-2 overflow-hidden flex items-center justify-center">
                         <img
                           src={blog.featured_image_url}
                           alt={blog.title}
-                          className="w-full h-full object-cover"
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-contain"
                         />
                       </div>
                     )}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Download, Eye, Search } from 'lucide-react';
-import axiosClient from '../../api/axiosClient';
 import {
+  downloadEnquiriesCsv,
   fetchAdminEnquiries,
   fetchAdminEnquiryById,
   fetchAdminUsers,
@@ -83,20 +83,8 @@ export default function EnquiriesManagerPage() {
 
   const handleExportCsv = async () => {
     try {
-      const token = localStorage.getItem('ef_admin_token');
-      const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api/v1';
-      const qs = new URLSearchParams({ search, status: statusFilter }).toString();
-      const response = await fetch(`${base}/enquiries/export/csv?${qs}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!response.ok) throw new Error('CSV export failed');
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'electroflux-enquiries.csv';
-      a.click();
-      URL.revokeObjectURL(url);
+      await downloadEnquiriesCsv({ search, status: statusFilter });
+      showToast({ type: 'success', title: 'CSV Exported', message: 'Enquiries downloaded.' });
     } catch (err) {
       showToast({ type: 'error', title: 'Export Failed', message: err.message });
     }

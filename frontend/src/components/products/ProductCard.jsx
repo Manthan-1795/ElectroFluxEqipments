@@ -1,35 +1,38 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Cog } from 'lucide-react';
-import Button from '../common/Button';
-import { useModal } from '../../context/ModalContext';
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, Cog } from "lucide-react";
+import Button from "../common/Button";
+import { useModal } from "../../context/ModalContext";
+import { getCloudinaryImageUrl } from "../../services/cloudinaryUpload";
 
 export default function ProductCard({
   name,
   category,
   description,
   imageUrl,
-  to = '/equipments',
+  to = "/equipments",
 }) {
   const [imgError, setImgError] = useState(false);
   const { openEnquiryModal } = useModal();
 
   return (
     <article className="group bg-white rounded-xl border border-slate-200 shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300 ease-out flex flex-col overflow-hidden">
-      <div className="relative h-48 bg-[#F4F6F9] overflow-hidden border-b border-slate-100">
+      <div className="relative h-52 bg-white overflow-hidden border-b border-slate-100 flex items-center justify-center p-3">
         {imageUrl && !imgError ? (
           <img
-            src={imageUrl}
+            src={getCloudinaryImageUrl(imageUrl, 800)}
             alt={name}
             onError={() => setImgError(true)}
             loading="lazy"
             decoding="async"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 ease-out"
           />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center text-[#697586]">
             <Cog className="w-10 h-10 text-[#174A78]/50" />
-            <span className="mt-2 text-xs font-medium">Industrial Equipment</span>
+            <span className="mt-2 text-xs font-medium">
+              Industrial Equipment
+            </span>
           </div>
         )}
         {category && (
@@ -58,7 +61,13 @@ export default function ProductCard({
           <Button
             variant="accent"
             size="sm"
-            onClick={() => openEnquiryModal({ mode: 'quote', productName: name, categoryName: category })}
+            onClick={() =>
+              openEnquiryModal({
+                mode: "quote",
+                productName: name,
+                categoryName: category,
+              })
+            }
           >
             Enquire
           </Button>

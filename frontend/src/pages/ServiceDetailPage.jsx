@@ -119,12 +119,15 @@ export default function ServiceDetailPage() {
                   className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-card flex flex-col"
                 >
                   {step.image && (
-                    <img
-                      src={step.image}
-                      alt={step.title}
-                      loading="lazy"
-                      className="w-full h-44 object-cover border-b border-slate-100"
-                    />
+                    <div className="bg-white border-b border-slate-100 p-2 flex items-center justify-center h-48">
+                      <img
+                        src={step.image}
+                        alt={step.title}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
                   )}
                   <div className="p-4 flex-1">
                     <span className="inline-flex items-center gap-1 text-xs font-bold text-[#F28C28]">

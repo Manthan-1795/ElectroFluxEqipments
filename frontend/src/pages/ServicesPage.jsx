@@ -152,12 +152,13 @@ export default function ServicesPage() {
                     className="group bg-white rounded-xl border border-slate-200 overflow-hidden shadow-card hover:shadow-card-hover hover:border-[#174A78]/40 transition-all flex flex-col"
                   >
                     {svc.images_json?.[0] && (
-                      <div className="h-44 bg-[#F4F6F9] border-b border-slate-100 overflow-hidden">
+                      <div className="h-48 bg-white border-b border-slate-100 overflow-hidden p-3 flex items-center justify-center">
                         <img
                           src={svc.images_json[0]}
                           alt={svc.name}
                           loading="lazy"
-                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                          decoding="async"
+                          className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 ease-out"
                         />
                       </div>
                     )}
