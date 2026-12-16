@@ -1,4 +1,4 @@
-import { doc, setDoc, getDocs, collection } from 'firebase/firestore';
+import { addDoc, doc, setDoc, getDocs, collection, query, where } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { encryptSettingValue } from '../utils/settingsCrypto';
 import { ALL_PRODUCTS } from '../data/productsSeedData';
@@ -96,11 +96,23 @@ const SETTINGS = [
   { setting_key: 'address', setting_value: 'No. 76A (NP), 11th Street, SIDCO Industrial Estate, Ambattur, Chennai – 600 098, Tamil Nadu, India.', group_name: 'contact' },
 ];
 
+async function upsertRandomDoc(colName, matchField, matchValue, payload) {
+  const q = query(collection(db, colName), where(matchField, '==', matchValue));
+  const snap = await getDocs(q);
+  if (!snap.empty) {
+    const existing = snap.docs[0];
+    await setDoc(existing.ref, payload, { merge: true });
+    return existing.id;
+  }
+  const refDoc = await addDoc(collection(db, colName), payload);
+  return refDoc.id;
+}
+
 export async function seedFirestoreDatabase() {
   const catMap = {};
   for (const cat of CATEGORIES) {
-    await setDoc(doc(db, 'product_categories', cat.slug), cat, { merge: true });
-    catMap[cat.slug] = { id: cat.slug, name: cat.name, slug: cat.slug };
+    const catId = await upsertRandomDoc('product_categories', 'slug', cat.slug, cat);
+    catMap[cat.slug] = { id: catId, name: cat.name, slug: cat.slug };
   }
 
   for (const item of ALL_PRODUCTS) {
@@ -118,66 +130,57 @@ export async function seedFirestoreDatabase() {
       (ind.product_slugs || []).includes(productFields.slug)
     ).map((ind) => ind.slug);
 
-    await setDoc(
-      doc(db, 'products', productFields.slug),
-      {
-        ...productFields,
-        category_id: category.id,
-        category_slug: category.slug,
-        category,
-        route_path: `/products/${category.slug}/${productFields.slug}`,
-        images,
-        specifications: specs.map((s, idx) => ({ ...s, id: `${productFields.slug}-spec-${idx}` })),
-        industry_slugs: matchedIndustries,
-        view_count: 0,
-        is_active: true,
-      },
-      { merge: true }
-    );
+    const productId = await upsertRandomDoc('products', 'slug', productFields.slug, {
+      ...productFields,
+      category_id: category.id,
+      category_slug: category.slug,
+      category,
+      route_path: `/products/${category.slug}/${productFields.slug}`,
+      images,
+      specifications: specs.map((s, idx) => ({ ...s, id: `${productFields.slug}-spec-${idx}` })),
+      industry_slugs: matchedIndustries,
+      view_count: 0,
+      is_active: true,
+    });
 
     if (productFields.brochure_pdf_url) {
-      await setDoc(
-        doc(db, 'brochures', `brc-${productFields.slug}`),
-        {
-          product_id: productFields.slug,
-          product_slug: productFields.slug,
-          title: `${productFields.name} Brochure`,
-          doc_type: 'brochure',
-          file_url: productFields.brochure_pdf_url,
-          is_active: true,
-        },
-        { merge: true }
-      );
+      await upsertRandomDoc('brochures', 'product_slug', productFields.slug, {
+        product_id: productId,
+        product_slug: productFields.slug,
+        title: `${productFields.name} Brochure`,
+        doc_type: 'brochure',
+        file_url: productFields.brochure_pdf_url,
+        is_active: true,
+      });
     }
   }
 
   for (const ind of ALL_INDUSTRIES) {
-    await setDoc(doc(db, 'industries', ind.slug), { ...ind, is_active: true }, { merge: true });
+    await upsertRandomDoc('industries', 'slug', ind.slug, { ...ind, is_active: true });
   }
 
   for (const svc of ALL_SERVICES) {
-    await setDoc(doc(db, 'services', svc.slug), { ...svc, is_active: true }, { merge: true });
+    await upsertRandomDoc('services', 'slug', svc.slug, { ...svc, is_active: true });
   }
 
   for (const client of HOME_CLIENTS) {
-    await setDoc(doc(db, 'clients', client.id), client, { merge: true });
+    await upsertRandomDoc('clients', 'id', client.id, client);
   }
 
   for (const faq of HOME_FAQS) {
-    await setDoc(doc(db, 'faqs', faq.id), faq, { merge: true });
+    await upsertRandomDoc('faqs', 'id', faq.id, faq);
   }
 
   for (const img of GALLERY) {
-    await setDoc(doc(db, 'gallery_images', img.id), img, { merge: true });
+    await upsertRandomDoc('gallery_images', 'id', img.id, img);
   }
 
   for (const setting of SETTINGS) {
     const encryptedValue = await encryptSettingValue(setting.setting_value);
-    await setDoc(
-      doc(db, 'website_settings', setting.setting_key),
-      { ...setting, setting_value: encryptedValue },
-      { merge: true },
-    );
+    await upsertRandomDoc('website_settings', 'setting_key', setting.setting_key, {
+      ...setting,
+      setting_value: encryptedValue,
+    });
   }
 
   const snap = await getDocs(collection(db, 'products'));

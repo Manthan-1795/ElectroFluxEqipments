@@ -264,8 +264,8 @@ export const createAdminProduct = async (data) => {
     view_count: 0,
     created_at: new Date().toISOString(),
   };
-  await setDoc(doc(db, "products", slug), payload, { merge: true });
-  return { data: { id: slug, ...payload } };
+  const refDoc = await addDoc(collection(db, "products"), payload);
+  return { data: { id: refDoc.id, ...payload } };
 };
 
 export const updateAdminProduct = async (id, data) => {
@@ -304,12 +304,9 @@ export const fetchAdminCategories = async () => {
 
 export const createAdminCategory = async (data) => {
   const slug = data.slug ? slugify(data.slug) : slugify(data.name);
-  await setDoc(
-    doc(db, "product_categories", slug),
-    { ...data, slug },
-    { merge: true },
-  );
-  return { data: { id: slug, ...data, slug } };
+  const payload = { ...data, slug };
+  const refDoc = await addDoc(collection(db, "product_categories"), payload);
+  return { data: { id: refDoc.id, ...payload } };
 };
 
 export const updateAdminCategory = async (id, data) => {
@@ -333,8 +330,9 @@ export const fetchAdminIndustries = async () => {
 };
 export const createAdminIndustry = async (data) => {
   const slug = data.slug ? slugify(data.slug) : slugify(data.name);
-  await setDoc(doc(db, "industries", slug), { ...data, slug }, { merge: true });
-  return { data: { id: slug, ...data, slug } };
+  const payload = { ...data, slug };
+  const refDoc = await addDoc(collection(db, "industries"), payload);
+  return { data: { id: refDoc.id, ...payload } };
 };
 export const updateAdminIndustry = async (id, data) => {
   await updateDoc(doc(db, "industries", id), data);
@@ -359,8 +357,9 @@ export const fetchAdminServices = async () => {
 };
 export const createAdminService = async (data) => {
   const slug = data.slug ? slugify(data.slug) : slugify(data.name);
-  await setDoc(doc(db, "services", slug), { ...data, slug }, { merge: true });
-  return { data: { id: slug, ...data, slug } };
+  const payload = { ...data, slug };
+  const refDoc = await addDoc(collection(db, "services"), payload);
+  return { data: { id: refDoc.id, ...payload } };
 };
 export const updateAdminService = async (id, data) => {
   await updateDoc(doc(db, "services", id), data);
@@ -519,7 +518,7 @@ export const createAdminTestimonial = testimonialsCrud.create;
 export const updateAdminTestimonial = testimonialsCrud.update;
 export const deleteAdminTestimonial = testimonialsCrud.remove;
 
-const blogsCrud = makeCrud("blogs", true);
+const blogsCrud = makeCrud("blogs");
 export const fetchAdminBlogs = blogsCrud.list;
 export const createAdminBlog = blogsCrud.create;
 export const updateAdminBlog = blogsCrud.update;
@@ -570,13 +569,72 @@ export const fetchAdminSettings = async () => {
 };
 
 export const updateAdminSettings = async (settingsObj) => {
+  const existing = await listCollection("website_settings");
+  const byKey = new Map(
+    existing.filter((item) => item.setting_key).map((item) => [item.setting_key, item.id]),
+  );
+
   for (const [key, val] of Object.entries(settingsObj || {})) {
     const encryptedVal = await encryptSettingValue(val ?? "");
-    await setDoc(
-      doc(db, "website_settings", key),
-      { setting_key: key, setting_value: encryptedVal },
-      { merge: true },
-    );
+    const existingId = byKey.get(key);
+    if (existingId) {
+      await updateDoc(doc(db, "website_settings", existingId), {
+        setting_key: key,
+        setting_value: encryptedVal,
+      });
+    } else {
+      await addDoc(collection(db, "website_settings"), {
+        setting_key: key,
+        setting_value: encryptedVal,
+      });
+    }
   }
   return { data: settingsObj };
+};
+
+const AUTO_ID_REGEX = /^[A-Za-z0-9]{20}$/;
+
+const CMS_COLLECTIONS_TO_RANDOMIZE = [
+  "product_categories",
+  "products",
+  "brochures",
+  "industries",
+  "services",
+  "clients",
+  "faqs",
+  "gallery_images",
+  "website_settings",
+  "blogs",
+  "careers",
+  "testimonials",
+];
+
+export const randomizeAllDocumentIds = async () => {
+  let migratedCount = 0;
+  const collectionsUpdated = [];
+
+  for (const colName of CMS_COLLECTIONS_TO_RANDOMIZE) {
+    const snap = await getDocs(collection(db, colName));
+    let colMigrated = 0;
+
+    for (const d of snap.docs) {
+      if (AUTO_ID_REGEX.test(d.id)) continue;
+
+      const data = { ...d.data() };
+      if (colName === "website_settings") {
+        data.setting_value = await encryptSettingValue(data.setting_value ?? "");
+      }
+
+      await addDoc(collection(db, colName), data);
+      await deleteDoc(doc(db, colName, d.id));
+      migratedCount += 1;
+      colMigrated += 1;
+    }
+
+    if (colMigrated > 0) {
+      collectionsUpdated.push(`${colName} (${colMigrated})`);
+    }
+  }
+
+  return { data: { migratedCount, collectionsUpdated } };
 };

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Save, Loader2, KeyRound, ShieldCheck } from 'lucide-react';
-import { fetchAdminSettings, updateAdminSettings, adminChangePassword } from '../../api/adminApi';
+import { fetchAdminSettings, updateAdminSettings, adminChangePassword, randomizeAllDocumentIds } from '../../api/adminApi';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 
@@ -23,6 +23,7 @@ export function WebsiteSettingsPage() {
   const [settings, setSettings] = useState({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [migrating, setMigrating] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -56,6 +57,23 @@ export function WebsiteSettingsPage() {
       showToast(err?.response?.data?.message || 'Failed to save settings', 'error');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleRandomizeIds = async () => {
+    setMigrating(true);
+    try {
+      const res = await randomizeAllDocumentIds();
+      const count = res?.data?.migratedCount ?? 0;
+      if (count > 0) {
+        showToast(`Randomized ${count} Firestore document IDs across collections.`, 'success');
+      } else {
+        showToast('All Firestore document IDs are already randomized.', 'success');
+      }
+    } catch (err) {
+      showToast(err?.message || 'Failed to randomize document IDs', 'error');
+    } finally {
+      setMigrating(false);
     }
   };
 
@@ -117,6 +135,24 @@ export function WebsiteSettingsPage() {
           </button>
         </div>
       </form>
+
+      <div className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center">
+        <div>
+          <h2 className="text-base font-semibold text-[#101D35]">Firestore Document Security</h2>
+          <p className="mt-1 text-sm text-[#697586]">
+            Convert predictable document IDs (such as slugs or setting keys) into random Firestore IDs across all collections.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleRandomizeIds}
+          disabled={migrating}
+          className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-[#101D35] hover:bg-slate-50 disabled:opacity-50"
+        >
+          {migrating ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4 text-[#174A78]" />}
+          Randomize Document IDs
+        </button>
+      </div>
     </div>
   );
 }
