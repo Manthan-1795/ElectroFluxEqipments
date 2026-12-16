@@ -176,7 +176,7 @@ service cloud.firestore {
           'quantity_required', 'application_details', 'enquiry_type',
           'name', 'company_name', 'designation', 'email', 'phone',
           'message', 'service_details_json', 'attachment_urls_json',
-          'attachment_urls', 'notes', 'status',
+          'attachment_urls', 'status',
           'createdAt', 'updatedAt', 'created_at', 'updated_at'
         ]) &&
         validStringLength('name', 1, 120) &&
@@ -191,8 +191,6 @@ service cloud.firestore {
         isValidOptionalString('company_name', 0, 160) &&
         isValidOptionalString('designation', 0, 120) &&
         isValidOptionalString('message', 0, 5000) &&
-        (!('notes' in data) || data.notes == null ||
-          (data.notes is list && data.notes.size() <= 100)) &&
         (!('enquiry_type' in data) || data.enquiry_type == null ||
           data.enquiry_type in ['general', 'product_quote', 'brochure_download', 'industry_quote', 'service_repair']) &&
         (!('attachment_urls' in data) || data.attachment_urls == null ||
@@ -209,7 +207,7 @@ service cloud.firestore {
     }
 
     function isValidEnquiryCreate(data) {
-      return isValidEnquiryBase(data) && data.status == 'new' && !('notes' in data);
+      return isValidEnquiryBase(data) && data.status == 'new';
     }
 
     function isValidEnquiryUpdate(data) {
@@ -245,7 +243,7 @@ service cloud.firestore {
     function isValidJobApplicationUpdate(data) {
       return isValidJobApplicationBase(data) &&
         data.status in [
-          'New', 'new', 'Reviewed', 'reviewed', 'shortlisted', 'Shortlisted',
+          'New', 'new', 'shortlisted', 'Shortlisted',
           'interviewed', 'Interviewed', 'rejected', 'Rejected',
           'hired', 'Hired'
         ] &&
@@ -276,7 +274,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    match /services/{docId} {
+    match /services/{docId} { 
       allow read: if true;
       allow create, update: if isAdmin() && isValidCmsDocument(request.resource.data);
       allow delete: if isAdmin();

@@ -11,6 +11,7 @@ import {
   where,
 } from "firebase/firestore";
 import { db } from "../config/firebase";
+import { decryptSettingValue } from "../utils/settingsCrypto";
 import axiosClient from "./axiosClient";
 
 const byOrderAsc = (a, b) =>
@@ -62,9 +63,13 @@ export async function fetchHomeData() {
     .filter((p) => p.is_featured)
     .slice(0, 6);
   const settingsMap = {};
-  settingsRaw.forEach((s) => {
-    if (s.setting_key) settingsMap[s.setting_key] = s.setting_value;
-  });
+  await Promise.all(
+    settingsRaw.map(async (s) => {
+      if (s.setting_key) {
+        settingsMap[s.setting_key] = await decryptSettingValue(s.setting_value);
+      }
+    }),
+  );
 
   return {
     data: {

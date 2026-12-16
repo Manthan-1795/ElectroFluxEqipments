@@ -5,6 +5,10 @@ import {
   updatePassword,
 } from "firebase/auth";
 import {
+  decryptSettingValue,
+  encryptSettingValue,
+} from "../utils/settingsCrypto";
+import {
   addDoc,
   collection,
   deleteDoc,
@@ -554,15 +558,23 @@ export const createAdminFaq = faqsCrud.create;
 export const updateAdminFaq = faqsCrud.update;
 export const deleteAdminFaq = faqsCrud.remove;
 
-export const fetchAdminSettings = async () => ({
-  data: await listCollection("website_settings"),
-});
+export const fetchAdminSettings = async () => {
+  const items = await listCollection("website_settings");
+  const decrypted = await Promise.all(
+    items.map(async (item) => ({
+      ...item,
+      setting_value: await decryptSettingValue(item.setting_value),
+    })),
+  );
+  return { data: decrypted };
+};
 
 export const updateAdminSettings = async (settingsObj) => {
   for (const [key, val] of Object.entries(settingsObj || {})) {
+    const encryptedVal = await encryptSettingValue(val ?? "");
     await setDoc(
       doc(db, "website_settings", key),
-      { setting_key: key, setting_value: val ?? "" },
+      { setting_key: key, setting_value: encryptedVal },
       { merge: true },
     );
   }

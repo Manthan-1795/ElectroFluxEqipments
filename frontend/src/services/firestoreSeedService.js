@@ -1,5 +1,6 @@
 import { doc, setDoc, getDocs, collection } from 'firebase/firestore';
 import { db } from '../config/firebase';
+import { encryptSettingValue } from '../utils/settingsCrypto';
 import { ALL_PRODUCTS } from '../data/productsSeedData';
 import { ALL_INDUSTRIES, ALL_SERVICES } from '../data/industriesServicesSeedData';
 
@@ -171,7 +172,12 @@ export async function seedFirestoreDatabase() {
   }
 
   for (const setting of SETTINGS) {
-    await setDoc(doc(db, 'website_settings', setting.setting_key), setting, { merge: true });
+    const encryptedValue = await encryptSettingValue(setting.setting_value);
+    await setDoc(
+      doc(db, 'website_settings', setting.setting_key),
+      { ...setting, setting_value: encryptedValue },
+      { merge: true },
+    );
   }
 
   const snap = await getDocs(collection(db, 'products'));
